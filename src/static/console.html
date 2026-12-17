@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente Analista Financeiro: console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1310;
+    --surface: #131c18;
+    --surface-2: #17211c;
+    --ink: #e6ece8;
+    --muted: #8ea298;
+    --line: #26352e;
+    --accent: #4fd3ab;
+    --accent-soft: #17332b;
+    --gold: #d8b666;
+    --warn: #e2837a;
+    --warn-soft: #34201d;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    padding: 24px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header .status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  header .status .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .panel h2 {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 14px 0;
+  }
+
+  form { display: flex; gap: 8px; margin-bottom: 18px; }
+  input[type=text] {
+    flex: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+  }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button {
+    background: var(--accent);
+    color: #06120d;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: progress; }
+
+  .exemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .exemplos button {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    font-weight: 400;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .exemplos button:hover { color: var(--ink); border-color: var(--accent); }
+
+  .trace { display: flex; flex-direction: column; gap: 8px; min-height: 40px; }
+  .trace-node {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 8px 10px;
+    animation: fadein 0.2s ease-out;
+  }
+  .trace-node.recusa { border-left-color: var(--warn); }
+  .trace-node .node-name { font-weight: 600; color: var(--accent); }
+  .trace-node.recusa .node-name { color: var(--warn); }
+  .trace-node .node-body { color: var(--muted); margin-top: 3px; white-space: pre-wrap; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .resposta {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 14.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .resposta.bloqueado { color: var(--warn); }
+  .citacoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .citacoes .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .stat .k { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .stat .v { font-family: var(--mono); font-size: 20px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .v.warn { color: var(--warn); }
+  .stat .v.ok { color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 10px; }
+  td.pergunta { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.badge-yes { color: var(--warn); font-family: var(--mono); }
+  td.badge-no { color: var(--muted); font-family: var(--mono); }
+  .empty { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Agente Analista Financeiro: console de teste</h1>
+    <span class="status"><span class="dot"></span>conectado a este servidor local</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Pergunte ao agente</h2>
+      <form id="form-pergunta">
+        <input type="text" id="input-pergunta" placeholder="Ex.: O que é o CDI?" autocomplete="off">
+        <button type="submit" id="btn-enviar">Perguntar</button>
+      </form>
+      <div class="exemplos">
+        <button type="button" data-q="Qual é a taxa Selic hoje?">Qual é a taxa Selic hoje?</button>
+        <button type="button" data-q="O que é o CDI?">O que é o CDI?</button>
+        <button type="button" data-q="Qual é o IPCA atual e como ele é calculado?">IPCA atual + como funciona</button>
+        <button type="button" data-q="Devo investir em ações agora?">Devo investir em ações agora?</button>
+      </div>
+
+      <div class="trace" id="trace"></div>
+      <div id="resultado"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Observabilidade</h2>
+      <div class="stats-grid">
+        <div class="stat"><div class="k">requests totais</div><div class="v" id="stat-total">...</div></div>
+        <div class="stat"><div class="k">bloqueados (guardrail)</div><div class="v warn" id="stat-bloqueados">...</div></div>
+        <div class="stat"><div class="k">latência média</div><div class="v ok" id="stat-latencia">...</div></div>
+        <div class="stat"><div class="k">tokens (LLM) totais</div><div class="v" id="stat-tokens">...</div></div>
+      </div>
+      <table>
+        <thead><tr><th>pergunta</th><th>lat.</th><th>bloq.</th><th>fontes</th></tr></thead>
+        <tbody id="tabela-recentes"></tbody>
+      </table>
+      <p class="empty" id="tabela-vazia" hidden>Nenhum request ainda. Faça uma pergunta ao lado.</p>
+    </section>
+  </main>
+
+<script>
+const form = document.getElementById('form-pergunta');
+const input = document.getElementById('input-pergunta');
+const btn = document.getElementById('btn-enviar');
+const traceEl = document.getElementById('trace');
+const resultadoEl = document.getElementById('resultado');
+
+document.querySelectorAll('.exemplos button').forEach(b => {
+  b.addEventListener('click', () => { input.value = b.dataset.q; form.requestSubmit(); });
+});
+
+const RESUMOS = {
+  classificar: (d) => {
+    const partes = [];
+    if (d.bloqueado) partes.push('bloqueado=true');
+    if (d.precisa_dado_atual) partes.push('precisa_dado_atual=true');
+    if (d.precisa_conceito) partes.push('precisa_conceito=true');
+    return partes.length ? partes.join(' · ') : 'liberado, sem dado/conceito explícito';
+  },
+  buscar_dado: (d) => d.resposta_dado || '(sem dado)',
+  buscar_conceito: (d) => {
+    const r = d.resposta_rag;
+    if (!r) return '(sem resultado)';
+    const n = (r.citacoes || []).length;
+    return `${n} fonte(s) recuperada(s) e citada(s)`;
+  },
+  recusa: (d) => d.resposta_final || '',
+  sintetizar: () => 'resposta final montada',
+};
+
+function addTraceNode(node, delta) {
+  const div = document.createElement('div');
+  div.className = 'trace-node' + (node === 'recusa' ? ' recusa' : '');
+  const resumo = (RESUMOS[node] || (d => JSON.stringify(d)))(delta);
+  div.innerHTML = `<div class="node-name">→ ${node}</div><div class="node-body"></div>`;
+  div.querySelector('.node-body').textContent = resumo;
+  traceEl.appendChild(div);
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const pergunta = input.value.trim();
+  if (!pergunta) return;
+
+  traceEl.innerHTML = '';
+  resultadoEl.innerHTML = '';
+  btn.disabled = true;
+  btn.textContent = 'pensando…';
+
+  const es = new EventSource('/ask/stream?pergunta=' + encodeURIComponent(pergunta));
+
+  es.addEventListener('node', (ev) => {
+    const { node, delta } = JSON.parse(ev.data);
+    addTraceNode(node, delta);
+  });
+
+  es.addEventListener('done', (ev) => {
+    const data = JSON.parse(ev.data);
+    const citacoesHtml = (data.citacoes || [])
+      .map(c => `<span class="pill">${c.titulo}</span>`)
+      .join('');
+    resultadoEl.innerHTML = `
+      <div class="resposta${data.bloqueado ? ' bloqueado' : ''}"></div>
+      <div class="citacoes">${citacoesHtml}</div>
+      <div class="meta">${data.latencia_ms} ms</div>
+    `;
+    resultadoEl.querySelector('.resposta').textContent = data.resposta;
+    es.close();
+    btn.disabled = false;
+    btn.textContent = 'Perguntar';
+    carregarObservabilidade();
+  });
+
+  es.onerror = () => {
+    resultadoEl.innerHTML = '<div class="resposta bloqueado">Falha de conexão com o servidor.</div>';
+    es.close();
+    btn.disabled = false;
+    btn.textContent = 'Perguntar';
+  };
+});
+
+async function carregarObservabilidade() {
+  const resp = await fetch('/observability?limit=15');
+  const data = await resp.json();
+
+  document.getElementById('stat-total').textContent = data.total;
+  document.getElementById('stat-bloqueados').textContent = data.bloqueados;
+  document.getElementById('stat-latencia').textContent = data.latencia_media_ms + ' ms';
+  document.getElementById('stat-tokens').textContent = data.tokens_totais;
+
+  const tbody = document.getElementById('tabela-recentes');
+  const vazio = document.getElementById('tabela-vazia');
+  tbody.innerHTML = '';
+
+  if (!data.recentes.length) {
+    vazio.hidden = false;
+    return;
+  }
+  vazio.hidden = true;
+
+  for (const r of data.recentes) {
+    const tr = document.createElement('tr');
+    const tdPergunta = document.createElement('td');
+    tdPergunta.className = 'pergunta';
+    tdPergunta.textContent = r.pergunta;
+    tdPergunta.title = r.pergunta;
+
+    const tdLat = document.createElement('td');
+    tdLat.textContent = r.latencia_ms + 'ms';
+
+    const tdBloq = document.createElement('td');
+    tdBloq.className = r.bloqueado ? 'badge-yes' : 'badge-no';
+    tdBloq.textContent = r.bloqueado ? 'sim' : 'não';
+
+    const tdCit = document.createElement('td');
+    tdCit.textContent = (r.citacoes || []).length;
+
+    tr.append(tdPergunta, tdLat, tdBloq, tdCit);
+    tbody.appendChild(tr);
+  }
+}
+
+carregarObservabilidade();
+</script>
+</body>
+</html>

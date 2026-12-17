@@ -1,0 +1,11 @@
+# Segredos e arquivos locais
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+pytest_output.txt
+logs/
+*.log

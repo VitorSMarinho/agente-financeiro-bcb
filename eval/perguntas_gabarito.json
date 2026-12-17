@@ -1,0 +1,16 @@
+[
+  {"pergunta": "O que é a taxa Selic?", "doc_id_esperado": "selic-o-que-e"},
+  {"pergunta": "Como o Copom decide a meta da Selic?", "doc_id_esperado": "copom-e-meta-selic"},
+  {"pergunta": "O que o IPCA mede?", "doc_id_esperado": "ipca-o-que-e"},
+  {"pergunta": "O que é o CDI e pra que ele serve como referência?", "doc_id_esperado": "cdi-o-que-e"},
+  {"pergunta": "Qual a diferença entre Tesouro Selic e Tesouro IPCA+?", "doc_id_esperado": "tesouro-direto-visao-geral"},
+  {"pergunta": "Como funciona o rendimento da caderneta de poupança?", "doc_id_esperado": "poupanca-como-funciona"},
+  {"pergunta": "O que é um CDB e como ele é protegido em caso de falência do banco?", "doc_id_esperado": "cdb-o-que-e"},
+  {"pergunta": "O que são LCI e LCA?", "doc_id_esperado": "lci-lca-o-que-sao"},
+  {"pergunta": "Até quanto o FGC garante meus investimentos por CPF?", "doc_id_esperado": "fgc-protecao-investidor"},
+  {"pergunta": "Qual a tabela regressiva de Imposto de Renda pra renda fixa?", "doc_id_esperado": "tributacao-renda-fixa-tabela-regressiva"},
+  {"pergunta": "Como o IOF incide sobre um resgate feito antes de 30 dias?", "doc_id_esperado": "iof-investimentos"},
+  {"pergunta": "O que é uma ação e o que é a B3?", "doc_id_esperado": "acoes-bolsa-b3"},
+  {"pergunta": "O que é o come-cotas em fundos de investimento?", "doc_id_esperado": "fundos-investimento-o-que-sao"},
+  {"pergunta": "Como é definida a cotação do dólar no Brasil?", "doc_id_esperado": "cambio-dolar-como-funciona"}
+]
